@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Downloader Pro — Descarga videos y audio en Mac y Windows</title>
+  <meta name="description"
+    content="Aplicación de escritorio para macOS y Windows que vigila el portapapeles y descarga videos (MP4) o audio (MP3) de YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit y Vimeo." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elevated: #121826;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6fc;
+      --text-muted: #9aa7bd;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --win-accent: #0ea5e9;
+      --win-hover: #0284c7;
+      --success: #22c55e;
+      --radius: 16px;
+      --max-w: 1060px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(59, 130, 246, 0.2), transparent 60%),
+        radial-gradient(800px 450px at 85% 0%, rgba(14, 165, 233, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+    }
+
+    .nav-link {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 56px 0 48px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      color: #93c5fd;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 34px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+    }
+
+    /* Download buttons */
+    .download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 26px;
+      border-radius: 14px;
+      font-weight: 600;
+      min-width: 245px;
+      text-align: left;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-mac {
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-mac:hover {
+      background: linear-gradient(135deg, #60a5fa, var(--accent-hover));
+    }
+
+    .btn-win {
+      background: linear-gradient(135deg, var(--win-accent), #0369a1);
+      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-win:hover {
+      background: linear-gradient(135deg, #38bdf8, var(--win-hover));
+    }
+
+    .btn-download svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+
+    .btn-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .btn-meta small {
+      font-size: 0.76rem;
+      font-weight: 400;
+      opacity: 0.88;
+    }
+
+    .btn-meta span {
+      font-size: 1.02rem;
+    }
+
+    .sub-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Platforms */
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 34px auto 0;
+      max-width: 760px;
+    }
+
+    .platform-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    /* Features */
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card-icon {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* Install notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .note-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .note-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .note-box ul {
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .note-box li+li {
+      margin-top: 6px;
+    }
+
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.86em;
+      color: #e2e8f0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 26px 0 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: #93c5fd;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎬</div>
+        <span>Video Downloader Pro</span>
+      </div>
+      <a id="repo-link" class="nav-link" href="#descargas">Ver en GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero" id="descargas">
+        <div class="badge">✨ Versión 3.0 · yt-dlp + FFmpeg incluidos en flujo guiado</div>
+        <h1>Copia un enlace y descarga tu video o audio al instante</h1>
+        <p>
+          Aplicación de escritorio que monitorea tu portapapeles y te permite
+          descargar videos en <strong>MP4</strong> o audio en <strong>MP3</strong>
+          con un clic, historial de descargas y modo automático.
+        </p>
+
+        <div class="download-actions">
+          <a id="btn-mac" class="btn-download btn-mac" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
+            </svg>
+            <div class="btn-meta">
+              <small>macOS 12+ (Apple Silicon)</small>
+              <span>Descargar para Mac</span>
+            </div>
+          </a>
+
+          <a id="btn-win" class="btn-download btn-win" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.2L21 2.8V11.5H11.5V4.2ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21.2L11.5 19.8V12.5Z" />
+            </svg>
+            <div class="btn-meta">
+              <small>Windows 10 / 11 (64-bit)</small>
+              <span>Descargar para Windows</span>
+            </div>
+          </a>
+        </div>
+
+        <p class="sub-note">
+          Gratis y de código abierto · Requiere <code>ffmpeg</code> instalado en el sistema
+        </p>
+
+        <div class="platforms" aria-label="Plataformas compatibles">
+          <span class="platform-pill">▶️ YouTube</span>
+          <span class="platform-pill">🎵 TikTok (+ fotos)</span>
+          <span class="platform-pill">📸 Instagram</span>
+          <span class="platform-pill">👍 Facebook (+ historias)</span>
+          <span class="platform-pill">🐦 X / Twitter</span>
+          <span class="platform-pill">🎞️ Vimeo</span>
+          <span class="platform-pill">🎮 Twitch</span>
+          <span class="platform-pill">👽 Reddit</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Funciones principales</h2>
+        <div class="grid">
+          <article class="card">
+            <span class="card-icon">📋</span>
+            <h3>Monitor de portapapeles</h3>
+            <p>
+              Detecta enlaces al instante cuando copias una URL (compatible con
+              Portapapeles Universal entre iPhone y Mac).
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-icon">🎞️</span>
+            <h3>Video MP4 o Audio MP3</h3>
+            <p>
+              Elige entre mejor calidad hasta 4K, 1080p, 720p, 480p o extrae el
+              audio en MP3 a 320, 192 o 128 kbps.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-icon">⚡</span>
+            <h3>Modo automático</h3>
+            <p>
+              Configura tu formato, calidad y carpeta predeterminada para
+              descargar sin mostrar diálogos cada vez.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-icon">🍏</span>
+            <h3>Listo para QuickTime</h3>
+            <p>
+              Convierte automáticamente videos de Instagram a H.264/AAC y
+              descarga carruseles de fotos de TikTok e historias de Facebook.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Guía rápida de instalación</h2>
+        <div class="notes-grid">
+          <div class="note-box">
+            <h3>🍎 macOS</h3>
+            <ul>
+              <li>Abre el archivo <code>.dmg</code> y arrastra <strong>VideoDownloaderPro.app</strong> a
+                <em>Aplicaciones</em>.
+              </li>
+              <li>Instala <code>ffmpeg</code> con Homebrew: <code>brew install ffmpeg</code>.</li>
+              <li>Si macOS indica que es de un desarrollador no identificado, haz clic derecho → <strong>Abrir</strong>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="note-box">
+            <h3>🪟 Windows</h3>
+            <ul>
+              <li>Descarga y ejecuta el instalador o ejecutable <code>.exe</code>.</li>
+              <li>Asegúrate de tener <code>ffmpeg</code> disponible en tu <code>PATH</code>.</li>
+              <li>Si Windows SmartScreen muestra un aviso, elige <strong>Más información → Ejecutar de todas
+                  formas</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Video Downloader Pro · Desarrollado por M. C. José Macario Padilla Garza ·
+        <a id="releases-link" href="#">Todas las versiones (Releases)</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Si publicas en GitHub Pages (https://usuario.github.io/repositorio/),
+    // estas rutas apuntan automáticamente a tus GitHub Releases.
+    // También puedes fijar aquí tu usuario/repositorio o URLs directas.
+    const CONFIG = {
+      githubUser: "josepadillag",
+      githubRepo: "VideoDownloaderPro",
+      macFile: "VideoDownloaderPro-Mac.dmg",
+      winFile: "VideoDownloaderPro-Windows.exe",
+      macDirectUrl: "https://github.com/josepadillag/VideoDownloaderPro/releases/latest/download/VideoDownloaderPro-Mac.dmg",
+      winDirectUrl: "https://github.com/josepadillag/VideoDownloaderPro/releases/latest/download/VideoDownloaderPro-Windows.exe",
+    };
+
+    (function setupDownloadLinks() {
+      let user = CONFIG.githubUser;
+      let repo = CONFIG.githubRepo;
+
+      const host = window.location.hostname;
+      if ((!user || !repo) && host.endsWith(".github.io")) {
+        user = user || host.split(".")[0];
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        repo = repo || pathParts[0] || `${user}.github.io`;
+      }
+
+      const repoUrl = user && repo
+        ? `https://github.com/${user}/${repo}`
+        : "https://github.com";
+
+      const releaseBase = user && repo
+        ? `${repoUrl}/releases/latest/download`
+        : "#descargas";
+
+      const macUrl = CONFIG.macDirectUrl || (
+        releaseBase.startsWith("http")
+          ? `${releaseBase}/${CONFIG.macFile}`
+          : `desktop-app/${CONFIG.macFile}`
+      );
+
+      const winUrl = CONFIG.winDirectUrl || (
+        releaseBase.startsWith("http")
+          ? `${releaseBase}/${CONFIG.winFile}`
+          : `desktop-app/${CONFIG.winFile}`
+      );
+
+      document.getElementById("btn-mac").href = macUrl;
+      document.getElementById("btn-win").href = winUrl;
+      document.getElementById("repo-link").href = repoUrl;
+      document.getElementById("releases-link").href =
+        user && repo ? `${repoUrl}/releases` : repoUrl;
+    })();
+  </script>
+</body>
+
+</html>
